@@ -1,0 +1,219 @@
+&ACCESS RVO
+&REL 17
+&PARAM EDITMASK = *
+&PARAM TEMPLATE = C:\KRC\Roboter\Template\vorgabe
+&PARAM DISKPATH = KRC:\R1\Program
+DEF Calibrate_Large()
+   ; ============================================
+   ; 手眼标定 - 大幅度位姿版本（25个位姿）
+   ; 提供足够的视差和角度变化，确保标定稳定
+   ; ============================================
+   
+   BAS(#INITMOV, 1)
+   $BASE=$NULLFRAME
+   $TOOL=$NULLFRAME
+   $ACT_BASE = 0          
+   $ACT_TOOL = 0 
+   TOOL_CORR = $NULLFRAME  
+   BASE_CORR = $NULLFRAME   
+   TOOL_CORR_ON = FALSE     
+   BASE_CORR_ON = FALSE   
+   
+   ; 初始化网络
+   RET=EKI_Init("PC_Comm")
+   RET=EKI_Open("PC_Comm")
+   WAIT SEC 0.5
+
+   ; ============================================
+   ; ============================================
+   
+   ; 1. 中心近距离
+   P_Target=P_Calib_Center
+   P_Target.Z=P_Target.Z-300
+   Calib_MoveAndSend()
+   
+   ; 2. X+大偏移
+   P_Target.X=P_Calib_Center.X+OFFSET_XY_LARGE
+   Calib_MoveAndSend()
+   
+   ; 3. X-大偏移
+   P_Target.X=P_Calib_Center.X-OFFSET_XY_LARGE
+   Calib_MoveAndSend()
+   
+   ; 4. Y+大偏移
+   P_Target.X=P_Calib_Center.X
+   P_Target.Y=P_Calib_Center.Y+OFFSET_XY_LARGE
+   Calib_MoveAndSend()
+   
+   ; 5. Y-大偏移
+   P_Target.Y=P_Calib_Center.Y-OFFSET_XY_LARGE
+   Calib_MoveAndSend()
+   
+   ; 6. 对角X+Y+
+   P_Target.X=P_Calib_Center.X+OFFSET_XY_LARGE
+   P_Target.Y=P_Calib_Center.Y+OFFSET_XY_LARGE
+   Calib_MoveAndSend()
+   
+   ; 7. 对角X-Y-
+   P_Target.X=P_Calib_Center.X-OFFSET_XY_LARGE
+   P_Target.Y=P_Calib_Center.Y-OFFSET_XY_LARGE
+   Calib_MoveAndSend()
+   
+   ; ============================================
+   ; ============================================
+   
+   ; 8. 中等距离中心
+   P_Target=P_Calib_Center
+   P_Target.Z=P_Target.Z-100
+   Calib_MoveAndSend()
+   
+   ; 9. 中等距离+X，绕Z+35°
+   P_Target.X=P_Calib_Center.X-OFFSET_XY_SMALL
+   P_Target.A=P_Calib_Center.A+ROT_MID
+   Calib_MoveAndSend()
+   
+   ; 10. 中等距离-X，绕Z-35°
+   P_Target.X=P_Calib_Center.X-OFFSET_XY_SMALL
+   P_Target.A=P_Calib_Center.A-ROT_MID
+   Calib_MoveAndSend()
+   
+   ; 11. 中等距离+Y，绕Z+20°
+   P_Target.X=P_Calib_Center.Y
+   P_Target.Y=P_Calib_Center.Y+OFFSET_XY_SMALL
+   P_Target.A=P_Calib_Center.A+ROT_SMALL
+   Calib_MoveAndSend()
+   
+   ; 12. 中等距离-Y，绕Z-20°
+   P_Target.Y=P_Calib_Center.Y-OFFSET_XY_SMALL
+   P_Target.A=P_Calib_Center.A-ROT_SMALL
+   Calib_MoveAndSend()
+   
+   ; ============================================
+   ; ============================================
+   
+   ; 13. 远距离中心
+   P_Target=P_Calib_Center
+   P_Target.Z=P_Target.Z+100
+   Calib_MoveAndSend()
+   
+   ; 14. 远距离+X，绕Z+45°
+   P_Target.X=P_Calib_Center.X-OFFSET_XY_LARGE
+   P_Target.A=P_Calib_Center.A+ROT_LARGE
+   Calib_MoveAndSend()
+   
+   ; 15. 远距离-X，绕Z-45°
+   P_Target.X=P_Calib_Center.X+OFFSET_XY_LARGE
+   P_Target.A=P_Calib_Center.A-ROT_LARGE
+   Calib_MoveAndSend()
+   
+   ; 16. 远距离+Y，绕Z+45°（不同象限）
+   P_Target.X=P_Calib_Center.X
+   P_Target.Y=P_Calib_Center.Y+OFFSET_XY_LARGE
+   P_Target.A=P_Calib_Center.A+ROT_LARGE
+   Calib_MoveAndSend()
+   
+   ; 17. 远距离-Y，绕Z-45°
+   P_Target.Y=P_Calib_Center.Y-OFFSET_XY_LARGE
+   P_Target.A=P_Calib_Center.A-ROT_LARGE
+   Calib_MoveAndSend()
+   
+   ; ============================================
+   ; ============================================
+   
+   P_Target=P_Calib_Center
+   P_Target.B=P_Target.B+10
+   P_Target.T=35
+   Calib_MoveAndSend()
+   
+   ; 19. 前倾+35°，带X偏移
+   P_Target.X=P_Calib_Center.X+OFFSET_XY_SMALL
+   Calib_MoveAndSend()
+   
+   ; 20. 后仰-35°（相机向上仰）
+   P_Target.X=P_Calib_Center.X
+   P_Target.B=P_Calib_Center.B-10
+   P_Target.T=43
+   Calib_MoveAndSend()
+   
+   ; 21. 后仰-35°，带X偏移
+   P_Target.X=P_Calib_Center.X-OFFSET_XY_SMALL
+   Calib_MoveAndSend()
+   
+   ; ============================================
+   ; 第5层：复合大角度（模拟极端工作姿态）
+   ; ============================================
+   
+   ; 22. 近距离，复合旋转
+   P_Target=P_Calib_Center
+   P_Target.X=P_Calib_Center.X+60.0
+   P_Target.Y=P_Calib_Center.Y+60.0
+   P_Target.Z=P_Calib_Center.z-250.0
+   P_Target.A=P_Calib_Center.A+30.0
+   P_Target.B=P_Calib_Center.B+10.0
+   P_Target.T=35
+   Calib_MoveAndSend()
+   
+   ; 23. 远距离，复合旋转
+   P_Target.Z=P_Calib_Center.Z+50.0
+   P_Target.A=P_Calib_Center.A-30.0
+   P_Target.B=P_Calib_Center.B-10.0
+   P_Target.T=43
+   Calib_MoveAndSend()
+   
+   ; 24. 中等距离，大复合角
+   P_Target.X=P_Calib_Center.X-80.0
+   P_Target.Y=P_Calib_Center.Y+80.0
+   P_Target.Z=P_Calib_Center.Z-50.0
+   P_Target.A=P_Calib_Center.A+40.0
+   P_Target.B=P_Calib_Center.B+10.0
+   P_Target.C=P_Calib_Center.C-5.0
+   P_Target.T=35
+   Calib_MoveAndSend()
+   
+   ; 25. 中心回归验证
+   P_Target=P_Calib_Center
+   Calib_MoveAndSend()
+   
+   ; ============================================
+   ; 完成
+   ; ============================================
+   
+   RET=EKI_Close("PC_Comm")
+   RET=EKI_Clear("PC_Comm")
+   
+END
+
+DEF Calib_MoveAndSend()
+   
+   DECL E6POS P_Current 
+ 
+   SPTP P_Target
+   
+   WAIT SEC 1
+   
+   P_Current=$POS_ACT
+   
+   RET=EKI_SetReal("PC_Comm","Robot/CurrentPos/X",P_Current.X)
+   RET=EKI_SetReal("PC_Comm","Robot/CurrentPos/Y",P_Current.Y)
+   RET=EKI_SetReal("PC_Comm","Robot/CurrentPos/Z",P_Current.Z)
+   RET=EKI_SetReal("PC_Comm","Robot/CurrentPos/A",P_Current.A)
+   RET=EKI_SetReal("PC_Comm","Robot/CurrentPos/B",P_Current.B)
+   RET=EKI_SetReal("PC_Comm","Robot/CurrentPos/C",P_Current.C)
+   
+   WAIT SEC 0.5
+
+   RET=EKI_Send("PC_Comm","Robot")
+   
+   WAIT FOR $FLAG[1]
+   $FLAG[1] = FALSE
+   RET = EKI_GetInt("PC_Comm", "PC/Cmd",Cmd)
+   
+   WAIT SEC 1
+   
+   IF Cmd<>50 THEN
+      HALT
+   ENDIF
+
+
+   
+END

@@ -1,0 +1,36 @@
+<ETHERNETKRL>
+	<CONFIGURATION>
+		<EXTERNAL>
+			<IP>192.168.10.110</IP>
+			<PORT>54610</PORT>
+			<TYPE>Server</TYPE>
+		</EXTERNAL>
+		<INTERNAL>
+		   <ENVIRONMENT>Program</ENVIRONMENT>
+		   <BUFFERING Mode="FIFO" Limit="16"/>
+		   <ALIVE Set_Flag="99" Ping="2"/>
+		</INTERNAL>
+	</CONFIGURATION>
+	<RECEIVE>
+		<XML>
+			<ELEMENT Tag="PC/Cmd" Type="INT" Set_Flag="1"/>
+			<ELEMENT Tag="PC/Target/X" Type="REAL"/>
+			<ELEMENT Tag="PC/Target/Y" Type="REAL"/>
+			<ELEMENT Tag="PC/Target/Z" Type="REAL"/>
+			<ELEMENT Tag="PC/Target/A" Type="REAL"/>
+			<ELEMENT Tag="PC/Target/B" Type="REAL"/>
+			<ELEMENT Tag="PC/Target/C" Type="REAL"/>
+		</XML>
+	</RECEIVE>
+	<SEND>
+		<XML>
+		   <ELEMENT Tag="Robot/Cmd" Type="INT"/>
+			<ELEMENT Tag="Robot/CurrentPos/X"/>
+         <ELEMENT Tag="Robot/CurrentPos/Y"/>
+         <ELEMENT Tag="Robot/CurrentPos/Z"/>
+         <ELEMENT Tag="Robot/CurrentPos/A"/>
+         <ELEMENT Tag="Robot/CurrentPos/B"/>
+         <ELEMENT Tag="Robot/CurrentPos/C"/>
+		</XML>
+	</SEND>
+</ETHERNETKRL>
